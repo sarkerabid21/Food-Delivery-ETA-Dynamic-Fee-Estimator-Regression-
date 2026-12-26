@@ -6,7 +6,7 @@ Applied Data Mining team project — Track C (Regression).
 
 - [x] Stage 1 — Data ingestion and hygiene
 - [x] Stage 2 — Exploratory data analysis
-- [ ] Stage 3 — Feature engineering and data split
+- [x] Stage 3 — Feature engineering and data split
 - [ ] Stage 4 — Baseline training
 - [ ] Stage 5 — Model benchmarking
 - [ ] Stage 6 — Tuning and serialization
@@ -62,6 +62,25 @@ The traffic summary excludes 26 training records with missing traffic values.
 
 These observations are descriptive associations from the training sample, not proof of causation.
 
+## Stage 3: Feature Engineering & Data Splitting
+
+[View the executed model training notebook](03_model_training.ipynb).
+
+| Check | Observed result |
+|---|---:|
+| Training data (80%) | 800 × 7 |
+| Test data (20%) | 200 × 7 |
+| Processed training data | 800 × 18 |
+| Remaining missing values in processed training data | 0 |
+| Random seed | 283 |
+
+- Numerical features: median imputation followed by StandardScaler.
+- Categorical features: most-frequent imputation followed by OneHotEncoder.
+- `ColumnTransformer` combines 3 scaled numerical and 15 one-hot encoded features. The preprocessing steps are fitted on training data only; the final 200 test records remain held out.
+- The target `Delivery_Time_min` and identifier `Order_ID` are excluded from the model inputs.
+
+The notebook was reproduced using the repository's `delivery_clean.csv` with matching dimensions and zero remaining missing training values.
+
 ## Team handoff
 
-Next: perform feature engineering, leakage-safe preprocessing, and regression model training using the same fixed 80/20 split (seed 283). Compare Linear, Ridge, Lasso and Random Forest regressors before tuning the selected model. The trained ETA model and rule-based demo fee estimator will be added separately.
+Next: train the Linear Regression baseline, then benchmark Ridge, Lasso and Random Forest on the same training split with cross-validation. Tune the selected model and evaluate it on the held-out test set before exporting the complete trained pipeline.
