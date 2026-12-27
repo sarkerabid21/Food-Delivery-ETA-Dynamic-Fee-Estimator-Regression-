@@ -7,9 +7,9 @@ Applied Data Mining team project — Track C (Regression).
 - [x] Stage 1 — Data ingestion and hygiene
 - [x] Stage 2 — Exploratory data analysis
 - [x] Stage 3 — Feature engineering and data split
-- [ ] Stage 4 — Baseline training
-- [ ] Stage 5 — Model benchmarking
-- [ ] Stage 6 — Tuning and serialization
+- [x] Stage 4 — Baseline training
+- [x] Stage 5 — Model benchmarking
+- [x] Stage 6 — Tuning and serialization
 - [ ] Stage 7 — Interactive app and deployment
 - [ ] Stage 8 — Executive business memo and test scenarios
 
@@ -81,6 +81,91 @@ These observations are descriptive associations from the training sample, not pr
 
 The notebook was reproduced using the repository's `delivery_clean.csv` with matching dimensions and zero remaining missing training values.
 
+## Stage 4: Baseline Model
+
+The baseline is multiple linear regression, evaluated with shuffled 5-fold cross-validation on the same 800 training rows (seed 283). The preprocessing pipeline is cloned and refitted inside each training fold so that validation data does not influence imputation, scaling, or encoding.
+
+| Metric (mean CV) | Baseline |
+|---|---:|
+| MAE (min) | 6.71 |
+| RMSE (min) | 10.71 |
+| R² | 0.764 |
+
+The baseline provides a reproducible reference for more complex models.
+
+## Stage 5: Model Benchmarking
+
+All four models use the same raw input features, train/holdout split, preprocessing pipeline and 5-fold CV strategy. Models are ranked by unrounded mean CV MAE, then RMSE.
+
+| Model | MAE (min) ↓ | RMSE (min) ↓ | R² ↑ |
+|---|---:|---:|---:|
+| **Ridge Regression** | **6.706** | **10.709** | **0.764** |
+| Linear Regression | 6.706 | 10.710 | 0.764 |
+| Lasso Regression | 7.563 | 11.489 | 0.728 |
+| Random Forest | 7.807 | 11.754 | 0.716 |
+
+Ridge ranks first by unrounded CV MAE, although its advantage over Linear Regression is negligible. [Download full-precision model comparison](model_comparison.csv).
+
+## Stage 6: Hyperparameter Tuning & Final Evaluation
+
+Ridge was tuned using GridSearchCV with 5-fold CV and negative MAE scoring on training data only. The eight candidate alpha values were 0.001, 0.01, 0.1, 1, 5, 10, 50 and 100.
+
+| Tuning result | Value |
+|---|---:|
+| Selected alpha | 1 |
+| CV MAE before tuning (min) | 6.706 |
+| CV MAE after tuning (min) | 6.706 |
+
+The search retained the original regularization setting; it confirmed the baseline Ridge choice rather than improving its CV MAE.
+
+### Untouched final test set (200 deliveries)
+
+| Metric | Final Ridge |
+|---|---:|
+| MAE | **6.17 min** |
+| RMSE | **10.14 min** |
+| R² | **0.785** |
+
+On this held-out sample, the mean absolute prediction error is 6.17 minutes and the model explains about 78.5% of variation in delivery duration. This is not a guarantee that each order's ETA will be within 6.17 minutes.
+
+![Actual versus predicted delivery durations and residual plot](model_diagnostics.png)
+
+Most predictions are reasonably close to the diagonal, but several long or unusual deliveries are substantially underestimated. Residuals are actual minus predicted time; large positive residuals indicate underestimated delivery duration. Business decisions should allow for such misses and retain a manual review path for unusual situations.
+
+### Model export
+
+The exported [model.pkl](model.pkl) contains the complete fitted preprocessing and Ridge pipeline. The executed notebook saves and reloads it with Joblib, then compares predictions over the holdout; the recorded result is `Prediction match: True`.
+
+**Recorded training environment:** Python 3.13.18, scikit-learn 1.6.1, NumPy 2.4.6, pandas 2.2.3, SciPy 1.16.3, Joblib 1.6.0. Use a compatible environment for deployment and verify prediction parity. Only load trusted serialized model files.
+
+### Model input schema
+
+| Input | Type |
+|---|---|
+| `Distance_km` | Numerical, km |
+| `Preparation_Time_min` | Numerical, minutes |
+| `Courier_Experience_yrs` | Numerical, years |
+| `Weather` | Categorical |
+| `Traffic_Level` | Categorical |
+| `Time_of_Day` | Categorical |
+| `Vehicle_Type` | Categorical |
+
+## Repository structure
+
+| File | Purpose |
+|---|---|
+| [01_data_analysis.ipynb](01_data_analysis.ipynb) | Data audit and cleaning |
+| [02_eda.ipynb](02_eda.ipynb) | Training-set EDA and insights |
+| [delivery_clean.csv](delivery_clean.csv) | Cleaned dataset |
+| [eda_charts.png](eda_charts.png) | EDA visualization |
+| [03_model_training.ipynb](03_model_training.ipynb) | Feature engineering, baseline, benchmark, tuning, final holdout evaluation and export |
+| [model_comparison.csv](model_comparison.csv) | Full-precision cross-validation results |
+| [model_diagnostics.png](model_diagnostics.png) | Final holdout plots |
+| [model.pkl](model.pkl) | Fitted pipeline for ETA inference |
+| README.md | Documentation and results |
+
 ## Team handoff
 
-Next: train the Linear Regression baseline, then benchmark Ridge, Lasso and Random Forest on the same training split with cross-validation. Tune the selected model and evaluate it on the held-out test set before exporting the complete trained pipeline.
+To reproduce Stages 3–6, place `delivery_clean.csv` in the working directory, open `03_model_training.ipynb` in a compatible Python environment, and run all cells. The notebook regenerates the comparison CSV, diagnostics figure and serialized model.
+
+**Next (Stages 7–8):** create an interactive Streamlit app accepting the seven raw model inputs, verify deployed inference on three real holdout scenarios, and write the executive business memo. The project predicts delivery duration; the dataset has no delivery-fee target. Any future dynamic fee estimate must be clearly labeled as an illustrative business rule, not a learned fee prediction. Deployment and live app testing are not complete yet.
