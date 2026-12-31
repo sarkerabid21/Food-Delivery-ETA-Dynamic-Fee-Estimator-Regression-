@@ -10,7 +10,8 @@ Applied Data Mining team project — Track C (Regression).
 - [x] Stage 4 — Baseline training
 - [x] Stage 5 — Model benchmarking
 - [x] Stage 6 — Tuning and serialization
-- [ ] Stage 7 — Interactive app and deployment
+- [x] Stage 7a — Interactive app implemented and tested locally
+- [ ] Stage 7b — Public deployment and live verification
 - [ ] Stage 8 — Executive business memo and test scenarios
 
 ## Stage 1: Data audit
@@ -150,6 +151,36 @@ The exported [model.pkl](model.pkl) contains the complete fitted preprocessing a
 | `Time_of_Day` | Categorical |
 | `Vehicle_Type` | Categorical |
 
+## Stage 7: DeliveryIQ Pro — interactive application
+
+[Streamlit application source](app.py) · [Pinned dependencies](requirements.txt) · [Theme configuration](.streamlit/config.toml)
+
+DeliveryIQ Pro is a responsive academic decision-support dashboard. The Operations desk accepts all seven original input features and a configurable SLA target (30–120 minutes). It loads the existing fitted pipeline from `model.pkl`, so inference uses identical preprocessing and Ridge coefficients without retraining. The interface displays ETA, SLA warning, transparent demo fee breakdown, traffic what-if comparison, preset scenarios, CSV download, and a Model evidence tab with the benchmark and holdout metrics.
+
+### Run locally
+
+Use Python 3.13 and install the pinned environment in the repository root.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+On Windows, if multiple Python versions are installed, use `py -3.13` in place of `python`.
+
+### What the application calculates
+
+- **ETA:** predicted delivery duration from the fitted Ridge regression pipeline.
+- **SLA warning:** displayed when the predicted duration exceeds the selected target; this is not a delay probability or delivery guarantee.
+- **Illustrative fee (BDT):** 40 base + 7 × distance (km) + traffic surcharge (Low 0, Medium 10, High 20) + weather surcharge (Clear 0, otherwise 10). The dataset has no actual fee target, so this is a transparent demonstration rule, not a trained fee model or real tariff.
+- **Traffic what-if:** compares model estimates with traffic inputs changed and all other inputs held fixed. This describes model sensitivity, not a causal effect.
+
+### Verified local testing
+
+The delivered app was run against the exact exported pipeline; the default order returns **32.95 minutes** and **৳75.00**. All three held-out scenario presets returned their expected predictions without app errors. Desktop and mobile layouts were checked locally.
+
+**Deployment status:** public Streamlit Community Cloud deployment and signed-out/live scenario verification are still pending. The app is an academic prototype, not a production system; it does not use real-time traffic feeds or guarantee SLA compliance. Validate on local operational data before production use.
+
 ## Repository structure
 
 | File | Purpose |
@@ -162,10 +193,13 @@ The exported [model.pkl](model.pkl) contains the complete fitted preprocessing a
 | [model_comparison.csv](model_comparison.csv) | Full-precision cross-validation results |
 | [model_diagnostics.png](model_diagnostics.png) | Final holdout plots |
 | [model.pkl](model.pkl) | Fitted pipeline for ETA inference |
+| [app.py](app.py) | DeliveryIQ Pro interactive web application |
+| [requirements.txt](requirements.txt) | Pinned deployment dependencies |
+| [.streamlit/config.toml](.streamlit/config.toml) | Dashboard theme and app configuration |
 | README.md | Documentation and results |
 
 ## Team handoff
 
 To reproduce Stages 3–6, place `delivery_clean.csv` in the working directory, open `03_model_training.ipynb` in a compatible Python environment, and run all cells. The notebook regenerates the comparison CSV, diagnostics figure and serialized model.
 
-**Next (Stages 7–8):** create an interactive Streamlit app accepting the seven raw model inputs, verify deployed inference on three real holdout scenarios, and write the executive business memo. The project predicts delivery duration; the dataset has no delivery-fee target. Any future dynamic fee estimate must be clearly labeled as an illustrative business rule, not a learned fee prediction. Deployment and live app testing are not complete yet.
+**Next (Stages 7–8):** deploy `app.py` on Streamlit Community Cloud, verify public inference using the three held-out cases, and write the one-page executive business memo. Deployment and live app testing are not complete yet.
