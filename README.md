@@ -2,6 +2,8 @@
 
 Applied Data Mining team project — Track C (Regression).
 
+**[Launch DeliveryIQ Pro — live demo](https://deliveryiqpro.streamlit.app/)** · [Executive business memo](#executive-business-memo) · [Live scenario results](test_scenarios.csv)
+
 ## Progress
 
 - [x] Stage 1 — Data ingestion and hygiene
@@ -11,8 +13,8 @@ Applied Data Mining team project — Track C (Regression).
 - [x] Stage 5 — Model benchmarking
 - [x] Stage 6 — Tuning and serialization
 - [x] Stage 7a — Interactive app implemented and tested locally
-- [ ] Stage 7b — Public deployment and live verification
-- [ ] Stage 8 — Executive business memo and test scenarios
+- [x] Stage 7b — Public deployment and live verification
+- [x] Stage 8 — Executive business memo and test scenarios
 
 ## Stage 1: Data audit
 
@@ -179,7 +181,43 @@ On Windows, if multiple Python versions are installed, use `py -3.13` in place o
 
 The delivered app was run against the exact exported pipeline; the default order returns **32.95 minutes** and **৳75.00**. All three held-out scenario presets returned their expected predictions without app errors. Desktop and mobile layouts were checked locally.
 
-**Deployment status:** public Streamlit Community Cloud deployment and signed-out/live scenario verification are still pending. The app is an academic prototype, not a production system; it does not use real-time traffic feeds or guarantee SLA compliance. Validate on local operational data before production use.
+**Deployment status:** [Live on Streamlit Community Cloud](https://deliveryiqpro.streamlit.app/). Public-viewer access and all three scenario predictions verified on 31 December 2026. If the app is asleep, use its wake button and wait for it to start. The app is an academic prototype, not a production system; it does not use real-time traffic feeds or guarantee SLA compliance. Validate on local operational data before production use.
+
+## Stage 8: Live scenario testing and executive business memo
+
+### Three historical held-out delivery scenarios
+
+On **31 December 2026**, the public app was opened without a sign-in prompt. Each preset was selected, its seven input values were checked, and **Calculate delivery estimate** was pressed with an SLA target of 60 minutes. The three original records were verified as members of the untouched 200-record holdout using seed 283, and their actual delivery times are from `delivery_clean.csv`. Live predictions matched local model predictions rounded to two decimals. [Download the scenario test results](test_scenarios.csv).
+
+| Order / preset | Distance (km) | Weather | Traffic | Time of day | Vehicle | Prep (min) | Experience (yrs) |
+|---|---:|---|---|---|---|---:|---:|
+| 202 / Short city delivery | 2.14 | Clear | Low | Afternoon | Bike | 25 | 1 |
+| 530 / Long route, high traffic | 17.36 | Rainy | High | Afternoon | Bike | 24 | 1 |
+| 30 / Foggy evening | 1.41 | Foggy | Medium | Evening | Bike | 15 | 0 |
+
+| Order | Actual (min) | Live ETA (min) | Absolute error (min) | Actual SLA | Live warning | Demo fee (BDT) |
+|---|---:|---:|---:|---|---|---:|
+| 202 | 36 | 35.99 | 0.01 | Within | No | 54.98 |
+| 530 | 105 | 97.38 | 7.62 | Exceeded | Yes | 191.52 |
+| 30 | 72 | 38.03 | 33.97 | Exceeded | No (missed late delivery) | 69.87 |
+
+The fee is illustrative, and no actual fee exists in the dataset for comparison. These deliberately selected cases illustrate different outcomes, not an estimate of the model's overall SLA classification accuracy.
+
+### Executive business memo
+
+**To:** Head of Delivery Operations  
+**Subject:** Using DeliveryIQ to improve arrival-time planning and manage service delays  
+**Date:** 31 December 2026
+
+**Decision requested:** Pilot DeliveryIQ as a planning aid for dispatchers, not as an automatic delivery promise or pricing engine.
+
+Delivery teams need a consistent way to estimate arrival time before accepting an order or informing a customer. DeliveryIQ uses seven order characteristics to estimate total delivery duration and flag orders exceeding a configurable service target. The selected model was tested on 200 separately held-out records: its average absolute error was 6.17 minutes. Actual delivery times can differ substantially from individual predictions.
+
+**Operational evidence:** A short city order (202) was estimated at 35.99 minutes and took 36; the estimate is useful for routine planning. A rainy, high-traffic route (530) was estimated at 97.38 minutes and took 105; the app correctly warned that the 60-minute target would be exceeded. A foggy evening order (30) was estimated at 38.03 minutes but took 72, missing the warning. Managers should therefore review unusual conditions and update estimates as new information becomes available.
+
+**How managers can use it:** Give customers more realistic arrival expectations, review high-risk orders before dispatch, and coordinate kitchen preparation with courier readiness. Compare alternate traffic assumptions to plan contingencies. These practices could reduce avoidable support calls, late-order escalations and refunds, and improve customer retention; the current dataset does not establish actual savings or revenue gains. The demo pricing rule explains how surcharges affect the quote, but must not be used as a real tariff without cost and pricing validation.
+
+**Next step:** Run a limited local pilot. Verify that each input is available at prediction time, rather than using information only known after delivery; monitor ETA error, missed late deliveries, customer complaints and refunds against existing procedures. Collect operational and fee data before production rollout. Keep a manual override and treat the displayed SLA warning as guidance, not a guarantee.
 
 ## Repository structure
 
@@ -196,10 +234,11 @@ The delivered app was run against the exact exported pipeline; the default order
 | [app.py](app.py) | DeliveryIQ Pro interactive web application |
 | [requirements.txt](requirements.txt) | Pinned deployment dependencies |
 | [.streamlit/config.toml](.streamlit/config.toml) | Dashboard theme and app configuration |
-| README.md | Documentation and results |
+| [test_scenarios.csv](test_scenarios.csv) | Live verification results and original holdout inputs |
+| README.md | Documentation, results and executive memo |
 
 ## Team handoff
 
 To reproduce Stages 3–6, place `delivery_clean.csv` in the working directory, open `03_model_training.ipynb` in a compatible Python environment, and run all cells. The notebook regenerates the comparison CSV, diagnostics figure and serialized model.
 
-**Next (Stages 7–8):** deploy `app.py` on Streamlit Community Cloud, verify public inference using the three held-out cases, and write the one-page executive business memo. Deployment and live app testing are not complete yet.
+**Submission package:** This repository contains the executed notebooks, cleaned data, fitted model, evaluation results and plots, app deployment files, public demo link, three verified scenarios and the executive business memo. The live link is a course prototype; no production readiness or guaranteed delivery performance is claimed.

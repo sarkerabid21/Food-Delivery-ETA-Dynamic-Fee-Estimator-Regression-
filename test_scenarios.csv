@@ -1,0 +1,4 @@
+Order_ID,Scenario,Distance_km,Weather,Traffic_Level,Time_of_Day,Vehicle_Type,Preparation_Time_min,Courier_Experience_yrs,Actual_Delivery_Time_min,Live_Predicted_ETA_min,Absolute_Error_min,SLA_Target_min,Actual_SLA_Status,Live_Predicted_SLA_Status,Demo_Fee_BDT,Verified_Date
+202,Short city delivery,2.14,Clear,Low,Afternoon,Bike,25,1,36,35.99,0.01,60,Within target,Within target,54.98,2026-12-31
+530,"Long route, high traffic",17.36,Rainy,High,Afternoon,Bike,24,1,105,97.38,7.62,60,Exceeded target,Exceeded target,191.52,2026-12-31
+30,Foggy evening,1.41,Foggy,Medium,Evening,Bike,15,0,72,38.03,33.97,60,Exceeded target,Within target,69.87,2026-12-31
